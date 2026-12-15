@@ -1,0 +1,1 @@
+tailwind.config={theme:{extend:{colors:{ink:'#10201B',lime:'#C8F03C',limed:'#55700A',carb:'#F28A2E',pro:'#7B5CF0',fluid:'#2D9CF0',elec:'#12B5A0',bone:'#F4F5EF',mut:'#6F7A74',line:'#E3E6DC',low:'#E5484D',ok:'#2FA36B'}}}};
