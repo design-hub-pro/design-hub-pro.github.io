@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Switchback - Offline Map</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="common.css">
+<style>
+  .pin { position:absolute; transform:translate(-50%,-100%); display:flex; flex-direction:column; align-items:center; }
+  .pin .b { width:34px; height:34px; border-radius:50% 50% 50% 4px; transform:rotate(-45deg); display:flex; align-items:center; justify-content:center; box-shadow:0 4px 10px rgba(0,0,0,0.25); border:2.5px solid #fff; }
+  .pin .b i { transform:rotate(45deg); color:#fff; font-size:13px; }
+  .tag { margin-top:5px; background:#fff; padding:3px 8px; border-radius:8px; font-size:10.5px; font-weight:700; box-shadow:0 2px 6px rgba(0,0,0,0.15); white-space:nowrap; }
+</style>
+</head>
+<body>
+<div class="screen" style="background:#E9EEE4;">
+
+  <!-- Topo map (vector, offline) -->
+  <svg viewBox="0 0 436 956" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%;">
+    <defs>
+      <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4EDF3"/></linearGradient>
+      <pattern id="trees" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.6" fill="#9DB88E"/><circle cx="11" cy="10" r="1.6" fill="#9DB88E"/></pattern>
+    </defs>
+    <rect width="436" height="956" fill="#E3EBDA"/>
+    <rect width="436" height="956" fill="url(#trees)" opacity="0.7"/>
+    <!-- Snow zone -->
+    <path d="M60 80 C140 40 300 50 380 120 C420 190 400 320 330 370 C250 420 140 400 90 330 C40 260 20 140 60 80Z" fill="url(#snow)"/>
+    <!-- Avalanche slope -->
+    <path d="M250 170 C300 160 350 200 345 260 C330 300 280 300 255 270 C235 240 230 190 250 170Z" fill="#E07A2B" opacity="0.28" stroke="#E07A2B" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <!-- Contours -->
+    <g fill="none" stroke="#9A8F78" stroke-width="1" opacity="0.45">
+      <path d="M200 160 C230 140 270 150 280 180 C290 210 250 230 215 220 C185 210 175 180 200 160Z"/>
+      <path d="M170 140 C220 100 300 120 315 175 C330 230 270 265 210 255 C155 245 140 180 170 140Z"/>
+      <path d="M140 120 C210 60 330 90 350 170 C370 250 290 300 205 290 C125 280 100 180 140 120Z"/>
+      <path d="M105 105 C190 25 360 60 385 165 C410 270 300 340 200 330 C95 320 60 190 105 105Z"/>
+      <path d="M70 100 C170 -10 400 40 420 170 C440 300 310 390 195 375 C70 360 20 200 70 100Z"/>
+      <path d="M40 120 C140 -40 440 20 450 190 C460 350 320 440 185 425 C40 410 -10 230 40 120Z"/>
+      <path d="M20 160 C100 0 470 10 470 220 C470 410 330 500 170 480 C10 460 -30 280 20 160Z"/>
+    </g>
+    <g fill="none" stroke="#9A8F78" stroke-width="1" opacity="0.3">
+      <path d="M-20 560 C100 520 260 540 460 500"/><path d="M-20 620 C120 590 280 600 460 570"/>
+      <path d="M-20 690 C140 660 300 670 460 640"/><path d="M-20 760 C150 740 310 740 460 720"/>
+    </g>
+    <!-- Creek + lake -->
+    <path d="M0 520 C80 540 120 600 160 650 C200 700 260 720 300 800 C320 850 340 900 360 956" stroke="#7FB2D1" stroke-width="3" fill="none"/>
+    <ellipse cx="90" cy="470" rx="42" ry="24" fill="#A9CDE2"/>
+    <!-- Road -->
+    <path d="M0 900 C120 880 240 905 436 870" stroke="#fff" stroke-width="9" fill="none"/>
+    <path d="M0 900 C120 880 240 905 436 870" stroke="#E8D9B0" stroke-width="5" fill="none"/>
+    <!-- Trail route -->
+    <path id="route" d="M150 885 C170 840 130 800 175 770 C220 740 170 700 215 670 C260 640 200 610 240 580 C280 550 220 520 260 490 C300 460 240 430 270 400 C300 370 250 340 260 300 C268 260 230 230 240 190"
+      fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+    <path d="M150 885 C170 840 130 800 175 770 C220 740 170 700 215 670 C260 640 200 610 240 580 C280 550 220 520 260 490 C300 460 240 430 270 400 C300 370 250 340 260 300 C268 260 230 230 240 190"
+      fill="none" stroke="#D9622B" stroke-width="5" stroke-linecap="round"/>
+    <!-- Progress portion -->
+    <path d="M150 885 C170 840 130 800 175 770 C220 740 170 700 215 670 C260 640 200 610 240 580"
+      fill="none" stroke="#1F3D2B" stroke-width="5" stroke-linecap="round"/>
+    <!-- Summit -->
+    <polygon points="240,176 250,194 230,194" fill="#17231C"/>
+    <text x="252" y="170" font-size="12" font-weight="800" fill="#17231C" font-family="Inter">Granite Mtn 5,629'</text>
+    <text x="176" y="400" font-size="10" font-weight="700" fill="#9A8F78" font-family="Inter" transform="rotate(-18 176 400)">4,000</text>
+    <text x="300" y="560" font-size="10" font-weight="700" fill="#9A8F78" font-family="Inter">3,000</text>
+  </svg>
+
+  <!-- You are here -->
+  <div style="position:absolute;left:55%;top:60.6%;transform:translate(-50%,-50%);">
+    <div style="width:56px;height:56px;border-radius:50%;background:rgba(58,124,165,0.2);display:flex;align-items:center;justify-content:center;">
+      <div style="width:20px;height:20px;border-radius:50%;background:#3A7CA5;border:3.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3);"></div>
+    </div>
+  </div>
+
+  <!-- Hazard pins -->
+  <div class="pin" style="left:72%;top:22%;"><div class="b" style="background:var(--red);"><i class="fas fa-person-falling"></i></div><div class="tag" style="color:var(--red);">Avalanche path</div></div>
+  <div class="pin" style="left:60%;top:42%;"><div class="b" style="background:var(--ember);"><i class="fas fa-icicles"></i></div><div class="tag">Ice · 2h ago</div></div>
+  <div class="pin" style="left:59.6%;top:51.3%;"><div class="b" style="background:var(--gold);"><i class="fas fa-tree"></i></div><div class="tag">Blowdown</div></div>
+  <div class="pin" style="left:22%;top:47%;"><div class="b" style="background:var(--sky);"><i class="fas fa-droplet"></i></div><div class="tag">Water</div></div>
+
+  <!-- Top controls -->
+  <div class="status overlay"><span>9:41</span><div class="island"></div><div class="icons"><i class="fas fa-signal" style="opacity:0.3;"></i><i class="fas fa-plane"></i><i class="fas fa-battery-three-quarters"></i></div></div>
+  <div class="px" style="position:absolute;top:66px;left:0;right:0;display:flex;gap:10px;align-items:center;">
+    <div style="flex:1;height:46px;border-radius:15px;background:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;box-shadow:0 4px 14px rgba(0,0,0,0.1);">
+      <span class="dot" style="background:var(--moss);"></span>
+      <span style="font-size:13.5px;font-weight:700;flex:1;">Offline · 212 MB saved</span>
+      <i class="fas fa-cloud-arrow-down" style="color:var(--pine);"></i>
+    </div>
+    <div class="iconbtn" style="width:46px;height:46px;box-shadow:0 4px 14px rgba(0,0,0,0.1);"><i class="fas fa-layer-group"></i></div>
+  </div>
+  <div style="position:absolute;right:28px;top:130px;display:flex;flex-direction:column;gap:10px;">
+    <div class="iconbtn" style="box-shadow:0 4px 14px rgba(0,0,0,0.1);"><i class="fas fa-location-arrow" style="color:var(--sky);"></i></div>
+    <div class="iconbtn" style="box-shadow:0 4px 14px rgba(0,0,0,0.1);"><i class="fas fa-cube"></i></div>
+  </div>
+
+  <!-- Bottom sheet -->
+  <div style="position:absolute;left:12px;right:12px;bottom:108px;background:#fff;border-radius:28px;padding:12px 18px 18px;box-shadow:0 -6px 30px rgba(0,0,0,0.14);">
+    <div style="width:38px;height:5px;border-radius:3px;background:#DADDD8;margin:0 auto 12px;"></div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+      <div><div class="label">On track · 2:10 elapsed</div><div style="font-size:26px;font-weight:800;margin-top:3px;">1.6 mi <span style="font-size:14px;color:var(--ink-3);font-weight:600;">to summit</span></div></div>
+      <div style="text-align:right;"><div style="font-size:22px;font-weight:800;color:var(--pine);">12:40</div><div style="font-size:11px;color:var(--ink-3);font-weight:600;">Summit ETA</div></div>
+    </div>
+    <svg viewBox="0 0 380 70" style="width:100%;height:70px;margin-top:10px;">
+      <defs><linearGradient id="ele" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9622B" stop-opacity="0.35"/><stop offset="1" stop-color="#D9622B" stop-opacity="0"/></linearGradient></defs>
+      <path d="M0 66 L30 60 L60 52 L90 46 L120 38 L150 34 L180 30 L210 24 L240 20 L270 14 L300 10 L330 7 L360 4 L380 3 L380 70 L0 70Z" fill="url(#ele)"/>
+      <path d="M0 66 L30 60 L60 52 L90 46 L120 38 L150 34 L180 30 L210 24 L240 20 L270 14 L300 10 L330 7 L360 4 L380 3" fill="none" stroke="#D9622B" stroke-width="2.5"/>
+      <path d="M0 66 L30 60 L60 52 L90 46 L120 38 L150 34 L180 30" fill="none" stroke="#1F3D2B" stroke-width="3"/>
+      <rect x="250" y="0" width="80" height="70" fill="#E07A2B" opacity="0.1"/>
+      <circle cx="180" cy="30" r="5" fill="#3A7CA5" stroke="#fff" stroke-width="2"/>
+    </svg>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <span class="chip" style="background:#FCEDE6;color:var(--ember);"><i class="fas fa-triangle-exclamation"></i> Slope ahead in 0.9 mi</span>
+      <span class="chip" style="background:#F1F2EE;color:var(--ink-2);"><i class="fas fa-signal"></i> No service</span>
+    </div>
+  </div>
+
+  <div class="tabbar">
+    <div class="tab"><i class="fas fa-mountain-sun"></i>Today</div>
+    <div class="tab active"><i class="fas fa-map"></i>Map</div>
+    <div class="tab"><div class="sos"><i class="fas fa-life-ring"></i></div></div>
+    <div class="tab"><i class="fas fa-user-group"></i>Crew</div>
+    <div class="tab"><i class="fas fa-user"></i>You</div>
+  </div>
+</div>
+</body>
+</html>
